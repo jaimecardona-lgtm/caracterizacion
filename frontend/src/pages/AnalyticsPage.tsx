@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Download, FileText, File } from 'lucide-react';
 import { api } from '../services/api';
 
@@ -31,11 +31,11 @@ export default function AnalyticsPage() {
     const loadData = async () => {
       try {
         const [summary, population, income, housing, needs] = await Promise.all([
-          api.get('/api/dashboard/summary'),
-          api.get('/api/dashboard/population'),
-          api.get('/api/dashboard/income'),
-          api.get('/api/dashboard/housing'),
-          api.get('/api/dashboard/needs'),
+          api.getDashboardSummary(),
+          api.getPopulationStats(),
+          api.getIncomeStats(),
+          api.getHousingStats(),
+          api.getNeedsStats(),
         ]);
 
         setData({
