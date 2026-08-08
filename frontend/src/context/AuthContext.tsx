@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { supabase } from '../services/supabase';
 import { UserProfile } from '../types';
 import { api } from '../services/api';
 
@@ -8,7 +7,6 @@ interface AuthContextType {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  signup: (email: string, password: string, fullName: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -17,73 +15,48 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Restaurar sesión al cargar la app
   useEffect(() => {
-    const checkAuth = async () => {
+    const restoreSession = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
-
-        if (session) {
-          const profile = await api.getCurrentUser() as UserProfile;
-          setUser(profile);
+        const token = localStorage.getItem('auth_token');
+        if (token) {
+          // Verificar que el token sigue siendo válido
+          const profile = await api.getCurrentUser();
+          setUser(profile as UserProfile);
         }
       } catch (error) {
-        console.error('Auth check failed:', error);
+        console.error('Session restore failed:', error);
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('refresh_token');
       } finally {
         setLoading(false);
       }
     };
 
-    checkAuth();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session) {
-        try {
-          const profile = await api.getCurrentUser() as UserProfile;
-          setUser(profile);
-        } catch (error) {
-          console.error('Failed to fetch profile:', error);
-          setUser(null);
-        }
-      } else {
-        setUser(null);
-      }
-    });
-
-    return () => {
-      subscription?.unsubscribe();
-    };
+    restoreSession();
   }, []);
 
   const login = async (email: string, password: string) => {
     const result = await api.login(email, password);
 
-    await supabase.auth.setSession({
-      access_token: result.access_token,
-      refresh_token: result.refresh_token || '',
-    });
+    // Guardar tokens en localStorage
+    localStorage.setItem('auth_token', result.access_token);
+    if (result.refresh_token) {
+      localStorage.setItem('refresh_token', result.refresh_token);
+    }
 
     setUser(result.user);
   };
 
   const logout = async () => {
-    await supabase.auth.signOut();
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('refresh_token');
     setUser(null);
   };
 
-  const signup = async (email: string, password: string, fullName: string) => {
-    await api.signup(email, password, fullName);
-
-    const loginResult = await api.login(email, password);
-    await supabase.auth.setSession({
-      access_token: loginResult.access_token as string,
-      refresh_token: (loginResult.refresh_token as string) || '',
-    });
-
-    setUser(loginResult.user as UserProfile);
-  };
-
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, signup }}>
+    <AuthContext.Provider value={{ user, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

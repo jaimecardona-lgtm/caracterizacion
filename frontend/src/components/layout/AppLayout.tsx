@@ -10,13 +10,13 @@ export default function AppLayout() {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/login');
+    navigate('/#/admin/login');
   };
 
   const menuItems = [
     { label: 'Dashboard', icon: Home, href: '/admin/dashboard' },
     { label: 'Encuestas', icon: FileText, href: '/admin/surveys' },
-    { label: 'Análitica', icon: BarChart3, href: '/admin/analytics' },
+    { label: 'Analítica', icon: BarChart3, href: '/admin/analytics' },
   ];
 
   return (

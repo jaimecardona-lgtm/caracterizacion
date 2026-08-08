@@ -1,10 +1,11 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createHashRouter, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import SurveysPage from './pages/SurveysPage';
 import PublicSurveysPage from './pages/PublicSurveysPage';
 import NewSurveyPage from './pages/NewSurveyPage';
+import AnalyticsPage from './pages/AnalyticsPage';
 import AppLayout from './components/layout/AppLayout';
 
 const AdminRoute = ({ children }: { children: React.ReactNode }) => {
@@ -24,7 +25,7 @@ const AdminRoute = ({ children }: { children: React.ReactNode }) => {
   return user ? children : <Navigate to="/admin/login" replace />;
 };
 
-export const router = createBrowserRouter([
+export const router = createHashRouter([
   // Public routes - Encuestas públicas
   {
     path: '/',
@@ -67,6 +68,10 @@ export const router = createBrowserRouter([
       {
         path: 'surveys/new',
         element: <NewSurveyPage />,
+      },
+      {
+        path: 'analytics',
+        element: <AnalyticsPage />,
       },
     ],
   },

@@ -2,9 +2,8 @@ import { supabase } from './supabase';
 
 const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
 
-async function getAuthToken(): Promise<string> {
-  const { data } = await supabase.auth.getSession();
-  return data.session?.access_token || '';
+function getAuthToken(): string {
+  return localStorage.getItem('auth_token') || '';
 }
 
 async function request<T = unknown>(
@@ -12,7 +11,7 @@ async function request<T = unknown>(
   endpoint: string,
   body?: Record<string, unknown>
 ): Promise<T> {
-  const token = await getAuthToken();
+  const token = getAuthToken();
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${token}`,

@@ -1,20 +1,25 @@
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthCredentials
-from supabase_client import supabase
+from fastapi import Depends, HTTPException, status, Request
+from supabase_client import supabase_admin
 import logging
 
 logger = logging.getLogger(__name__)
-security = HTTPBearer()
 
 
-async def get_current_user(credentials: HTTPAuthCredentials = Depends(security)):
+async def get_current_user(request: Request):
     """
     Verifica el token JWT con Supabase y retorna el usuario actual.
     """
-    token = credentials.credentials
+    auth_header = request.headers.get("authorization")
+    if not auth_header:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="No autorizado"
+        )
 
     try:
-        user = supabase.auth.get_user(token)
+        # Extract token from "Bearer <token>"
+        token = auth_header.replace("Bearer ", "")
+        user = supabase_admin.auth.get_user(token)
         if not user:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -34,7 +39,7 @@ async def get_user_profile(user = Depends(get_current_user)):
     Obtiene el perfil del usuario desde la tabla public.profiles.
     """
     try:
-        response = supabase.table("profiles").select("*").eq("id", user.user.id).single().execute()
+        response = supabase_admin.table("profiles").select("*").eq("id", user.user.id).single().execute()
         return response.data
     except Exception as e:
         logger.error(f"Profile error: {str(e)}")

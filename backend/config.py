@@ -5,20 +5,25 @@ import os
 
 class Settings(BaseSettings):
     # Supabase Configuration
-    supabase_url: str
-    supabase_service_role_key: str
+    backend_supabase_url: str
+    backend_supabase_anon_key: str
+    backend_supabase_service_role_key: str
 
     # JWT Configuration
-    secret_key: str
+    secret_key: str = os.getenv("SECRET_KEY", "your-secret-key-change-this")
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
 
     # Environment
-    environment: str = "development"
-    debug: bool = True
+    environment: str = os.getenv("ENVIRONMENT", "development")
+    debug: bool = os.getenv("DEBUG", "false").lower() == "true"
 
     # CORS
-    cors_origins: List[str] = ["http://localhost:5173", "http://localhost:3000"]
+    cors_origins: List[str] = [
+        "http://localhost:5173",
+        "http://localhost:3000",
+        os.getenv("FRONTEND_URL", "http://localhost:5173"),
+    ]
 
     # Pagination
     default_page_size: int = 20
@@ -31,10 +36,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = False
+        extra = "allow"
 
 
-settings = Settings(
-    supabase_url=os.getenv("BACKEND_SUPABASE_URL", ""),
-    supabase_service_role_key=os.getenv("BACKEND_SUPABASE_SERVICE_ROLE_KEY", ""),
-    secret_key=os.getenv("SECRET_KEY", "your-secret-key-change-this"),
-)
+settings = Settings()

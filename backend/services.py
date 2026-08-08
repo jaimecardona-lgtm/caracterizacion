@@ -1,4 +1,4 @@
-from supabase_client import supabase
+from supabase_client import supabase_admin
 from schemas import SurveyCreate, PopulationStats, IncomeStats, HousingStats, NeedStats
 from typing import List, Optional
 import logging
@@ -19,7 +19,7 @@ class TerritoryService:
         Obtiene o crea un territorio basado en los parámetros.
         """
         try:
-            response = supabase.table("territories").select("*").eq(
+            response = supabase_admin.table("territories").select("*").eq(
                 "department", department
             ).eq(
                 "municipality", municipality
@@ -32,7 +32,7 @@ class TerritoryService:
             if response.data:
                 return response.data[0]["id"]
 
-            insert_response = supabase.table("territories").insert({
+            insert_response = supabase_admin.table("territories").insert({
                 "department": department,
                 "municipality": municipality,
                 "commune": commune,
@@ -84,12 +84,12 @@ class SurveyService:
                 "status": survey_data.status,
             }
 
-            response = supabase.table("surveys").insert(survey_insert).execute()
+            response = supabase_admin.table("surveys").insert(survey_insert).execute()
             survey_id = response.data[0]["id"]
 
             # Insert population groups
             for group in survey_data.population_groups:
-                supabase.table("survey_population_groups").insert({
+                supabase_admin.table("survey_population_groups").insert({
                     "survey_id": survey_id,
                     "population_group": group.name,
                     "is_present": group.is_present,
@@ -98,7 +98,7 @@ class SurveyService:
 
             # Insert services
             for service in survey_data.services:
-                supabase.table("survey_services").insert({
+                supabase_admin.table("survey_services").insert({
                     "survey_id": survey_id,
                     "service_name": service.name,
                     "has_service": service.has_service,
@@ -107,7 +107,7 @@ class SurveyService:
             # Insert needs
             for need in survey_data.needs:
                 if need.selected:
-                    supabase.table("survey_needs").insert({
+                    supabase_admin.table("survey_needs").insert({
                         "survey_id": survey_id,
                         "need_name": need.name,
                     }).execute()
@@ -115,14 +115,14 @@ class SurveyService:
             # Insert strengths
             for strength in survey_data.strengths:
                 if strength.selected:
-                    supabase.table("survey_strengths").insert({
+                    supabase_admin.table("survey_strengths").insert({
                         "survey_id": survey_id,
                         "strength_name": strength.name,
                     }).execute()
 
             # Insert problems
             for problem in survey_data.problems:
-                supabase.table("territorial_problems").insert({
+                supabase_admin.table("territorial_problems").insert({
                     "survey_id": survey_id,
                     "problem": problem.problem,
                     "affected_population": problem.affected_population,
@@ -131,7 +131,7 @@ class SurveyService:
 
             # Insert infrastructure
             for infra in survey_data.infrastructure:
-                supabase.table("survey_infrastructure").insert({
+                supabase_admin.table("survey_infrastructure").insert({
                     "survey_id": survey_id,
                     "infrastructure_name": infra.name,
                     "exists": infra.exists,
@@ -140,7 +140,7 @@ class SurveyService:
 
             # Insert priorities
             for priority in survey_data.priorities:
-                supabase.table("development_priorities").insert({
+                supabase_admin.table("development_priorities").insert({
                     "survey_id": survey_id,
                     "priority_order": priority.priority_order,
                     "need": priority.need,
@@ -159,7 +159,7 @@ class SurveyService:
         Si user_id se proporciona, verifica que pertenezca al usuario.
         """
         try:
-            query = supabase.table("surveys").select("*").eq("id", survey_id)
+            query = supabase_admin.table("surveys").select("*").eq("id", survey_id)
             if user_id:
                 query = query.eq("user_id", user_id)
 
@@ -175,7 +175,7 @@ class SurveyService:
         Lista encuestas del usuario o todas si es admin.
         """
         try:
-            query = supabase.table("surveys").select("*")
+            query = supabase_admin.table("surveys").select("*")
             if user_id:
                 query = query.eq("user_id", user_id)
             if status:
@@ -193,7 +193,7 @@ class SurveyService:
         Actualiza una encuesta (solo borradores).
         """
         try:
-            response = supabase.table("surveys").update(
+            response = supabase_admin.table("surveys").update(
                 survey_data.dict(exclude_unset=True)
             ).eq("id", survey_id).execute()
             return response.data[0]
@@ -207,7 +207,7 @@ class SurveyService:
         Marca una encuesta como completada.
         """
         try:
-            response = supabase.table("surveys").update({
+            response = supabase_admin.table("surveys").update({
                 "status": "completed",
             }).eq("id", survey_id).execute()
             return response.data[0]
@@ -223,7 +223,7 @@ class DashboardService:
         Obtiene un resumen de las estadísticas principales.
         """
         try:
-            surveys_response = supabase.table("surveys").select("*").execute()
+            surveys_response = supabase_admin.table("surveys").select("*").execute()
             surveys = surveys_response.data
 
             if not surveys:
@@ -280,7 +280,7 @@ class DashboardService:
         Obtiene estadísticas de población por grupos.
         """
         try:
-            response = supabase.table("survey_population_groups").select("population_group,people_count").execute()
+            response = supabase_admin.table("survey_population_groups").select("population_group,people_count").execute()
             groups = {}
             for item in response.data:
                 group = item.get("population_group", "Unknown")
@@ -298,7 +298,7 @@ class DashboardService:
         Obtiene estadísticas de ingresos.
         """
         try:
-            response = supabase.table("surveys").select("monthly_income").execute()
+            response = supabase_admin.table("surveys").select("monthly_income").execute()
             income_ranges = {}
             for item in response.data:
                 income = item.get("monthly_income", "Unknown")
@@ -315,7 +315,7 @@ class DashboardService:
         Obtiene estadísticas del estado de vivienda.
         """
         try:
-            response = supabase.table("surveys").select("housing_info").execute()
+            response = supabase_admin.table("surveys").select("housing_info").execute()
             states = {}
             for item in response.data:
                 housing = item.get("housing_info", {})
@@ -334,7 +334,7 @@ class DashboardService:
         Obtiene las necesidades más frecuentes.
         """
         try:
-            response = supabase.table("survey_needs").select("need_name").execute()
+            response = supabase_admin.table("survey_needs").select("need_name").execute()
             needs = {}
             for item in response.data:
                 need = item.get("need_name", "Unknown")
