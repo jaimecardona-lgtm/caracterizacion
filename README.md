@@ -1,77 +1,86 @@
-# Caracterización Socioeconómica y Territorial
+# Caracterización Territorial
 
-Aplicación web full stack para la digitalización de fichas de caracterización territorial y conversión de respuestas en indicadores, gráficos y reportes.
+Sistema full-stack para digitalización de fichas de caracterización de hogares vulnerables.
 
 ## 🏗️ Arquitectura
 
-Monorepo con separación clara de frontend, backend y base de datos:
+Monorepo con separación clara de frontend y backend:
 
 ```
-territorial-characterization/
+caracterizacion/
 ├── frontend/              # React 18 + TypeScript + Vite
-├── backend/               # FastAPI + Python 3.12
-├── supabase/
-│   ├── migrations/        # SQL versionadas
+├── backend/               # FastAPI + Python
+├── supabase/              # Configuración Supabase
+│   ├── migrations/        # Migraciones SQL
 │   └── seed/              # Datos iniciales
-├── docs/                  # Documentación
-├── docker-compose.yml
-├── .env.example
-└── README.md
+└── docs/                  # Documentación
 ```
 
 ## 🚀 Stack Tecnológico
 
 ### Frontend
-- **React 18** con TypeScript
-- **Vite** para compilación
-- **Tailwind CSS** para estilos
-- **React Router** para navegación
-- **React Hook Form** + **Zod** para validación
-- **TanStack Query** para estado del servidor
-- **Recharts** para visualizaciones
-- **Supabase JS** para cliente
-- **Lucide React** para iconos
+- React 18 con TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- React Hook Form + Zod
+- Recharts para gráficos
+- Supabase Auth
+- Lucide React
 
 ### Backend
-- **Python 3.12** con **FastAPI**
-- **Pydantic v2** para validación
-- **Supabase Python** para cliente
-- **Pandas** para procesamiento de datos
-- **ReportLab** para generación de PDF
-- **OpenPyXL** para generación de Excel
-- **python-jose** para JWT
+- Python con FastAPI
+- Pydantic v2
+- Supabase Python SDK
+- Uvicorn
 
 ### Base de Datos
-- **Supabase PostgreSQL**
-- **Supabase Auth** para autenticación
-- **Supabase Storage** para archivos
-- **Row Level Security** para autorización
-- **Migraciones SQL** versionadas
+- Supabase PostgreSQL
+- Supabase Auth
+- Supabase Storage
 
 ## 📋 Requisitos
 
 - Node.js 18+
-- Python 3.12+
-- Docker & Docker Compose
-- Cuenta Supabase (proyecto)
+- Python 3.10+
+- Cuenta Supabase
 - Git
 
 ## 🛠️ Instalación
 
-### 1. Clonar repositorio
+### 1. Variables de Entorno
 
-```bash
-git clone <repo-url>
-cd caracterizacion
+**Backend** (`backend/.env`):
+```
+BACKEND_SUPABASE_URL=https://your-project.supabase.co
+BACKEND_SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+SECRET_KEY=your-secret-key
+ALGORITHM=HS256
+ENVIRONMENT=development
+DEBUG=true
+CORS_ORIGINS=["http://localhost:5173","http://localhost:3000"]
 ```
 
-### 2. Configurar variables de entorno
-
-```bash
-cp .env.example .env.local
+**Frontend** (`frontend/.env`):
+```
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_BACKEND_URL=http://localhost:8000
 ```
 
-Editar `.env.local` con credenciales Supabase.
+### 2. Backend
+
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/Mac: source .venv/bin/activate
+pip install -r requirements.txt
+python -m uvicorn main:app --reload --port 8000
+```
+
+Accesible en `http://localhost:8000`  
+Documentación: `http://localhost:8000/docs`
 
 ### 3. Frontend
 
@@ -83,92 +92,59 @@ npm run dev
 
 Accesible en `http://localhost:5173`
 
-### 4. Backend
+## ✅ Funcionalidades Implementadas
 
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # o: venv\Scripts\activate (Windows)
-pip install -r requirements.txt
-uvicorn main:app --reload
-```
+### Frontend
+- ✅ Login y Signup con Supabase
+- ✅ Layout principal con sidebar y header
+- ✅ Wizard completo de 16 pasos para caracterizaciones
+- ✅ Validación de formularios (React Hook Form + Zod)
+- ✅ Guardado de borradores
+- ✅ Lista de encuestas con filtros
+- ✅ Dashboard con gráficos reales (Recharts)
+- ✅ Páginas protegidas con autenticación
+- ✅ Diseño responsive
 
-Accesible en `http://localhost:8000`
-API docs en `http://localhost:8000/docs`
+### Backend
+- ✅ API FastAPI completa
+- ✅ Autenticación con JWT de Supabase
+- ✅ CRUD de encuestas
+- ✅ Servicios de negocio
+- ✅ Endpoints de estadísticas
+- ✅ Manejo de errores
+- ✅ CORS configurado
+- ✅ Swagger/OpenAPI
 
-### 5. Supabase (Local con Docker)
+## 🚦 Rutas Principales
 
-```bash
-docker-compose up -d
-```
+### Autenticación
+- `POST /api/auth/signup` - Registro
+- `POST /api/auth/login` - Login
+- `GET /api/me` - Usuario actual (requiere auth)
 
-## 📖 Documentación
+### Encuestas
+- `POST /api/surveys` - Crear encuesta
+- `GET /api/surveys` - Listar encuestas
+- `GET /api/surveys/{id}` - Obtener encuesta
+- `PUT /api/surveys/{id}` - Actualizar encuesta
+- `POST /api/surveys/{id}/complete` - Completar encuesta
 
-- [Frontend Setup](./docs/FRONTEND.md)
-- [Backend Setup](./docs/BACKEND.md)
-- [Database Schema](./docs/DATABASE.md)
-- [API Reference](./docs/API.md)
-- [Architecture Decision Records](./docs/ADR.md)
+### Dashboard
+- `GET /api/dashboard/summary` - Resumen
+- `GET /api/dashboard/population` - Población
+- `GET /api/dashboard/income` - Ingresos
+- `GET /api/dashboard/housing` - Vivienda
+- `GET /api/dashboard/needs` - Necesidades
 
-## 🔐 Seguridad
+## 👥 Roles
 
-- Autenticación con Supabase Auth + JWT
-- Row Level Security en todas las tablas
-- Validación en frontend y backend
-- Auditoría de cambios
-- URLs firmadas para acceso a archivos
-- Service role solo en backend
-
-## 👥 Roles y Permisos
-
-### Administrador (admin)
-- Acceder a todas las encuestas
-- Crear y administrar territorios
-- Revisar y anular encuestas
-- Consultar reportes y gráficos
-- Descargar Excel y PDF
-- Administrar usuarios y roles
-
-### Encuestador (surveyor)
-- Crear nuevas encuestas
-- Guardar borradores
-- Continuar encuestas incompletas
-- Finalizar encuestas
-- Consultar solo sus encuestas
-
-### Analista (analyst)
-- Consultar estadísticas agregadas
-- Usar filtros avanzados
-- Descargar reportes
-- Sin permisos de modificación
-
-## 📊 Funcionalidades Principales
-
-- ✅ Formulario wizard de 16 pasos
-- ✅ Guardado automático de borradores
-- ✅ Dashboard con 12 tarjetas de indicadores
-- ✅ 13 gráficos interactivos
-- ✅ Reportes Excel multi-hoja
-- ✅ Reportes PDF ejecutivos
-- ✅ Filtros por territorio, fechas, encuestador, estado
-- ✅ Auditoría completa de cambios
-
-## 🧪 Pruebas
-
-```bash
-# Frontend
-cd frontend
-npm run test
-
-# Backend
-cd backend
-pytest
-```
+- **admin** - Acceso completo
+- **surveyor** - Crear y editar propias encuestas
+- **analyst** - Ver encuestas y dashboards
 
 ## 📦 Build y Deploy
 
 ### Frontend
-
 ```bash
 cd frontend
 npm run build
@@ -176,75 +152,27 @@ npm run build
 ```
 
 ### Backend
-
 ```bash
-cd backend
-python -m build
-# Generar imagen Docker
+# Crear imagen Docker
 docker build -t caracterizacion-backend .
+docker run -p 8000:8000 caracterizacion-backend
 ```
 
-### Docker
+## 📝 Notas de Desarrollo
 
-```bash
-docker-compose up -d
-```
+- Las tablas de Supabase deben crearse manualmente o con migraciones SQL
+- El JWT viene de Supabase Auth, no se genera localmente
+- Los borradores se guardan con `status: draft`
+- Las encuestas completadas se marcan con `status: completed`
 
-## 📝 Comandos Útiles
+## 🔐 Seguridad
 
-### Frontend
-
-```bash
-npm run dev          # Desarrollo
-npm run build        # Build producción
-npm run preview      # Preview
-npm run lint         # Linter
-npm run type-check   # TypeScript check
-npm run test         # Pruebas
-```
-
-### Backend
-
-```bash
-uvicorn main:app --reload              # Desarrollo
-python -m pytest                        # Pruebas
-python -m pytest --cov                  # Coverage
-black .                                 # Formatear
-ruff check . --fix                      # Linter
-```
-
-## 🔄 Flujo de Desarrollo
-
-1. Crear rama feature: `git checkout -b feature/nombre`
-2. Hacer cambios
-3. Ejecutar pruebas y linter
-4. Crear PR con descripción clara
-5. Revisión de código
-6. Merge a main
-
-## 🐛 Reportar Problemas
-
-Crear un issue con:
-- Descripción clara del problema
-- Pasos para reproducir
-- Ambiente (SO, navegador, versiones)
-- Logs o capturas de pantalla
-
-## 📄 Licencia
-
-[Especificar licencia]
-
-## 🤝 Contribuciones
-
-Las contribuciones son bienvenidas. Por favor revisar las guías de contribución.
-
-## 📞 Soporte
-
-Para soporte técnico, contactar a:
-- Email: [correo-soporte]
-- Slack: [canal-soporte]
+- Autenticación con Supabase Auth + JWT
+- Service role key solo en backend
+- CORS configurado
+- Validación en frontend y backend
 
 ---
 
 **Versión:** 1.0.0  
-**Última actualización:** 2026-08-06
+**Última actualización:** 2026-08-08

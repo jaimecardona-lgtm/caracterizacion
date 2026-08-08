@@ -1,8 +1,11 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 from config import settings
+from routers_auth import router as auth_router
+from routers_surveys import router as surveys_router
+from routers_dashboard import router as dashboard_router
 import logging
 
 # Configure logging
@@ -35,6 +38,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Include routers
+app.include_router(auth_router)
+app.include_router(surveys_router)
+app.include_router(dashboard_router)
+
 
 # Health check endpoint
 @app.get("/api/health", tags=["Health"])
@@ -43,23 +51,9 @@ async def health_check():
     Endpoint de verificación de salud de la aplicación.
     """
     return {
-        "status": "healthy",
-        "environment": settings.environment,
+        "status": "ok",
+        "service": "territorial-characterization-api",
         "version": "1.0.0",
-    }
-
-
-# Current user endpoint (placeholder)
-@app.get("/api/me", tags=["Auth"])
-async def get_current_user():
-    """
-    Obtiene la información del usuario actual.
-    Requiere autenticación.
-    """
-    return {
-        "id": "user-placeholder",
-        "email": "user@example.com",
-        "role": "admin",
     }
 
 
